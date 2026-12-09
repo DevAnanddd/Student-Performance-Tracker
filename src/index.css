@@ -1,0 +1,95 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --bg-canvas: #0F1115;
+    --bg-surface: #171A21;
+    --bg-muted: #1D212A;
+    --ink-primary: #F3F4F6;
+    --ink-secondary: #9CA3AF;
+    --ink-muted: #6B7280;
+    --border-hairline: #262B36;
+    --accent-emerald: #10B981;
+    --status-amber: #F59E0B;
+    --status-rose: #F43F5E;
+    color-scheme: dark;
+  }
+
+  html {
+    font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background-color: var(--bg-canvas);
+    color: var(--ink-primary);
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    letter-spacing: -0.02em;
+  }
+
+  .font-mono-num {
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Matte dark elevated slate cards */
+.acad-card {
+  background-color: #171A21;
+  border: 1px solid #262B36;
+  border-radius: 10px;
+}
+
+.acad-card-subtle {
+  background-color: #13161C;
+  border: 1px solid #262B36;
+  border-radius: 8px;
+}
+
+/* Dark inputs & selects */
+input, select, textarea {
+  color-scheme: dark;
+}
+
+/* Native <dialog> modal scroll containment */
+dialog:modal {
+  overscroll-behavior: contain;
+  border: 1px solid #262B36;
+  border-radius: 12px;
+  background-color: #171A21;
+  color: #F3F4F6;
+  padding: 0;
+  max-width: min(92vw, 640px);
+  width: 100%;
+  margin: auto;
+}
+
+dialog::backdrop {
+  background-color: rgba(7, 9, 12, 0.72);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+/* Responsive data table wrapper */
+.table-wrapper {
+  overflow-x: auto;
+  max-inline-size: 100%;
+  container-type: inline-size;
+}
+
+.table-wrapper table {
+  border-collapse: separate;
+  border-spacing: 0;
+  width: 100%;
+}
+
+.table-wrapper thead th {
+  position: sticky;
+  inset-block-start: 0;
+  background-color: #1C2029;
+  z-index: 1;
+}
+
+:focus-visible {
+  outline: 2px solid #10B981;
+  outline-offset: 2px;
+}
