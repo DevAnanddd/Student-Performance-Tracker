@@ -277,7 +277,7 @@ export const PerformanceAnalyticsPage: React.FC = () => {
                     <XAxis dataKey="month" tick={{ fontSize: 11, fill: '#9CA3AF' }} stroke="#262B36" />
                     <YAxis domain={[50, 100]} unit="%" tick={{ fontSize: 11, fill: '#9CA3AF' }} stroke="#262B36" />
                     <Tooltip contentStyle={DARK_TOOLTIP} />
-                    <Area type="monotone" dataKey="attendanceRate" name="Attendance %" stroke="#10B981" fill="#10B981" fillOpacity={0.22} />
+                    <Area type="monotone" dataKey="attendanceRate" name="Attendance %" stroke="#10B981" fill="#10B981" fillOpacity={0.22} isAnimationActive={false} />
                   </AreaChart>
                 </ResponsiveContainer>
               </div>

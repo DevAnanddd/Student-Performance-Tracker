@@ -14,68 +14,78 @@ export const TargetScoreCalculator: React.FC<TargetScoreCalculatorProps> = ({
   subjectLabel,
   compact = false,
 }) => {
-  const [currentAvg, setCurrentAvg] = useState<number>(() => {
-    if (defaultCurrentAvg !== undefined) return defaultCurrentAvg;
+  const [currentAvg, setCurrentAvg] = useState<string>(() => {
+    if (defaultCurrentAvg !== undefined) return String(Math.round(defaultCurrentAvg * 10) / 10);
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) return JSON.parse(saved).currentAvg ?? 74;
+      if (saved) return String(JSON.parse(saved).currentAvg ?? 74);
     } catch {
       // ignore
     }
-    return 74;
+    return '74';
   });
 
-  const [completedWeight, setCompletedWeight] = useState<number>(() => {
+  const [completedWeight, setCompletedWeight] = useState<string>(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) return JSON.parse(saved).completedWeight ?? 70;
+      if (saved) return String(JSON.parse(saved).completedWeight ?? 70);
     } catch {
       // ignore
     }
-    return 70;
+    return '70';
   });
 
-  const [targetPct, setTargetPct] = useState<number>(() => {
+  const [targetPct, setTargetPct] = useState<string>(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) return JSON.parse(saved).targetPct ?? 85;
+      if (saved) return String(JSON.parse(saved).targetPct ?? 85);
     } catch {
       // ignore
     }
-    return 85;
+    return '85';
   });
 
-  const [upcomingMaxMarks, setUpcomingMaxMarks] = useState<number>(() => {
+  const [upcomingMaxMarks, setUpcomingMaxMarks] = useState<string>(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) return JSON.parse(saved).upcomingMaxMarks ?? 100;
+      if (saved) return String(JSON.parse(saved).upcomingMaxMarks ?? 100);
     } catch {
       // ignore
     }
-    return 100;
+    return '100';
   });
 
   useEffect(() => {
     if (defaultCurrentAvg !== undefined && Number.isFinite(defaultCurrentAvg)) {
-      setCurrentAvg(Math.round(defaultCurrentAvg * 10) / 10);
+      setCurrentAvg(String(Math.round(defaultCurrentAvg * 10) / 10));
     }
   }, [defaultCurrentAvg]);
+
+  const safeCurrent = Math.min(100, Math.max(0, Number(currentAvg) || 0));
+  const safeCompleted = Math.min(95, Math.max(5, Number(completedWeight) || 70));
+  const safeTarget = Math.min(100, Math.max(1, Number(targetPct) || 85));
+  const safeMax = Math.max(10, Number(upcomingMaxMarks) || 100);
 
   useEffect(() => {
     try {
       localStorage.setItem(
         STORAGE_KEY,
-        JSON.stringify({ currentAvg, completedWeight, targetPct, upcomingMaxMarks })
+        JSON.stringify({
+          currentAvg: safeCurrent,
+          completedWeight: safeCompleted,
+          targetPct: safeTarget,
+          upcomingMaxMarks: safeMax,
+        })
       );
     } catch {
       // ignore storage quota errors
     }
-  }, [currentAvg, completedWeight, targetPct, upcomingMaxMarks]);
+  }, [safeCurrent, safeCompleted, safeTarget, safeMax]);
 
-  const remainingWeight = Math.max(1, 100 - Math.min(99, Math.max(1, completedWeight)));
+  const remainingWeight = Math.max(1, 100 - safeCompleted);
   const requiredUpcomingPct =
-    Math.round(((targetPct * 100 - currentAvg * completedWeight) / remainingWeight) * 10) / 10;
-  const clampedMarks = Math.round(((Math.max(0, requiredUpcomingPct) / 100) * upcomingMaxMarks) * 10) / 10;
+    Math.round(((safeTarget * 100 - safeCurrent * safeCompleted) / remainingWeight) * 10) / 10;
+  const clampedMarks = Math.round(((Math.max(0, requiredUpcomingPct) / 100) * safeMax) * 10) / 10;
 
   let feasibility: { label: string; tone: 'emerald' | 'amber' | 'rose' } = {
     label: 'Achievable',
@@ -112,7 +122,8 @@ export const TargetScoreCalculator: React.FC<TargetScoreCalculatorProps> = ({
             max={100}
             step={0.5}
             value={currentAvg}
-            onChange={(e) => setCurrentAvg(Math.min(100, Math.max(0, Number(e.target.value))))}
+            onChange={(e) => setCurrentAvg(e.target.value)}
+            onBlur={() => setCurrentAvg(String(safeCurrent))}
             className="w-full px-2.5 py-1.5 bg-[#0F1115] border border-[#262B36] text-[#F3F4F6] rounded-[6px] font-mono-num"
           />
         </div>
@@ -123,7 +134,8 @@ export const TargetScoreCalculator: React.FC<TargetScoreCalculatorProps> = ({
             min={5}
             max={95}
             value={completedWeight}
-            onChange={(e) => setCompletedWeight(Math.min(95, Math.max(5, Number(e.target.value))))}
+            onChange={(e) => setCompletedWeight(e.target.value)}
+            onBlur={() => setCompletedWeight(String(safeCompleted))}
             className="w-full px-2.5 py-1.5 bg-[#0F1115] border border-[#262B36] text-[#F3F4F6] rounded-[6px] font-mono-num"
           />
         </div>
@@ -135,7 +147,8 @@ export const TargetScoreCalculator: React.FC<TargetScoreCalculatorProps> = ({
             max={100}
             step={0.5}
             value={targetPct}
-            onChange={(e) => setTargetPct(Math.min(100, Math.max(1, Number(e.target.value))))}
+            onChange={(e) => setTargetPct(e.target.value)}
+            onBlur={() => setTargetPct(String(safeTarget))}
             className="w-full px-2.5 py-1.5 bg-[#0F1115] border border-[#262B36] text-[#F3F4F6] rounded-[6px] font-mono-num"
           />
         </div>
@@ -146,7 +159,8 @@ export const TargetScoreCalculator: React.FC<TargetScoreCalculatorProps> = ({
             min={10}
             max={500}
             value={upcomingMaxMarks}
-            onChange={(e) => setUpcomingMaxMarks(Math.max(10, Number(e.target.value)))}
+            onChange={(e) => setUpcomingMaxMarks(e.target.value)}
+            onBlur={() => setUpcomingMaxMarks(String(safeMax))}
             className="w-full px-2.5 py-1.5 bg-[#0F1115] border border-[#262B36] text-[#F3F4F6] rounded-[6px] font-mono-num"
           />
         </div>
@@ -159,14 +173,14 @@ export const TargetScoreCalculator: React.FC<TargetScoreCalculatorProps> = ({
           </div>
           <div className="font-mono-num text-xl font-bold text-[#F3F4F6] mt-0.5">
             {requiredUpcomingPct <= 0
-              ? `0 / ${upcomingMaxMarks} (0%)`
+              ? `0 / ${safeMax} (0%)`
               : requiredUpcomingPct > 100
-              ? `${requiredUpcomingPct}% (>${upcomingMaxMarks} marks)`
-              : `${clampedMarks} / ${upcomingMaxMarks} marks (${requiredUpcomingPct}%)`}
+              ? `${requiredUpcomingPct}% (>${safeMax} marks)`
+              : `${clampedMarks} / ${safeMax} marks (${requiredUpcomingPct}%)`}
           </div>
         </div>
         <div className="text-[11px] text-[#9CA3AF] font-mono-num">
-          Formula: ({targetPct}% × 100 − {currentAvg}% × {completedWeight}) / {remainingWeight}
+          Formula: ({safeTarget}% × 100 − {safeCurrent}% × {safeCompleted}) / {remainingWeight}
         </div>
       </div>
     </div>

@@ -6,12 +6,14 @@ import {
   clearSessionCookie,
   hashPassword,
   loadAuthUser,
+  parseCookies,
   requireRole,
   setSessionCookie,
   signSessionToken,
   teacherHasAssignment,
   teacherHasStudentAccess,
   verifyPassword,
+  verifySessionToken,
   writeAuditLog,
 } from './security.ts';
 import {
@@ -55,7 +57,7 @@ apiRouter.post('/auth/login', (req: Request, res: Response) => {
   }
 
   const token = signSessionToken(userRow.id, userRow.role);
-  setSessionCookie(res, token);
+  setSessionCookie(res, token, req);
 
   const authUser = loadAuthUser(userRow.id);
   const config = getInstitutionConfig();
@@ -73,9 +75,25 @@ apiRouter.post('/auth/logout', (_req: Request, res: Response) => {
   res.json({ ok: true });
 });
 
-apiRouter.get('/auth/me', authenticate, (req: Request, res: Response) => {
+apiRouter.get('/auth/me', (req: Request, res: Response) => {
+  const cookies = parseCookies(req.headers.cookie);
+  const bearer = req.headers.authorization?.startsWith('Bearer ')
+    ? req.headers.authorization.slice(7).trim()
+    : undefined;
+  const token = cookies.edutrack_session || bearer;
+  if (!token) {
+    res.json({ authenticated: false, user: null });
+    return;
+  }
+  const payload = verifySessionToken(token);
+  const user = payload ? loadAuthUser(payload.uid) : null;
+  if (!user) {
+    res.json({ authenticated: false, user: null });
+    return;
+  }
   res.json({
-    user: req.user,
+    authenticated: true,
+    user,
     config: getInstitutionConfig(),
     currentSession: getCurrentAcademicSession(),
   });
@@ -1641,7 +1659,7 @@ apiRouter.get('/analytics', authenticate, requireRole('admin', 'teacher'), (req:
   const bySemester = groupStats((s) => `Sem ${s.semesterNumber}`).sort((a, b) => a.label.localeCompare(b.label));
   const bySection = groupStats((s) => s.sectionName).sort((a, b) => a.label.localeCompare(b.label));
 
-  // Monthly attendance pattern
+  // Monthly attendance pattern (scoped for restricted teachers)
   const monthlyRows = db
     .prepare(
       `SELECT strftime('%Y-%m', cs.session_date) AS month,
@@ -1655,6 +1673,10 @@ apiRouter.get('/analytics', authenticate, requireRole('admin', 'teacher'), (req:
          AND (? IS NULL OR sem.semester_number = ?)
          AND (? IS NULL OR st.section_id = ?)
          AND (? IS NULL OR cs.subject_id = ?)
+         AND (? IS NULL OR EXISTS (
+           SELECT 1 FROM faculty_assignments fa
+           WHERE fa.teacher_id = ? AND fa.subject_id = cs.subject_id AND fa.section_id = cs.section_id
+         ))
        GROUP BY month
        ORDER BY month ASC`
     )
@@ -1666,7 +1688,9 @@ apiRouter.get('/analytics', authenticate, requireRole('admin', 'teacher'), (req:
       sectionId || null,
       sectionId || null,
       subjectId || null,
-      subjectId || null
+      subjectId || null,
+      teacherRestriction || null,
+      teacherRestriction || null
     ) as Array<{ month: string; total: number; present_count: number }>;
 
   const monthlyPattern = monthlyRows.map((r) => ({
@@ -1674,7 +1698,7 @@ apiRouter.get('/analytics', authenticate, requireRole('admin', 'teacher'), (req:
     attendanceRate: r.total > 0 ? Math.round((r.present_count / r.total) * 1000) / 10 : 0,
   }));
 
-  // Subject analytics
+  // Subject analytics (scoped for restricted teachers)
   const subjectAnalytics = db
     .prepare(
       `SELECT sb.code, sb.name,
@@ -1689,9 +1713,20 @@ apiRouter.get('/analytics', authenticate, requireRole('admin', 'teacher'), (req:
        FROM subjects sb
        WHERE (? IS NULL OR sb.department_id = ?)
          AND (? IS NULL OR sb.semester_number = ?)
+         AND (? IS NULL OR EXISTS (
+           SELECT 1 FROM faculty_assignments fa
+           WHERE fa.teacher_id = ? AND fa.subject_id = sb.id
+         ))
        ORDER BY sb.code ASC`
     )
-    .all(departmentId || null, departmentId || null, semesterNumber || null, semesterNumber || null);
+    .all(
+      departmentId || null,
+      departmentId || null,
+      semesterNumber || null,
+      semesterNumber || null,
+      teacherRestriction || null,
+      teacherRestriction || null
+    );
 
   const gradeCounts = new Map<string, number>(config.gradeScale.map((g) => [g.grade, 0]));
   for (const s of students.filter((x) => x.academicAverage !== null)) {

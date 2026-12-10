@@ -113,7 +113,11 @@ export const AttendanceManagementPage: React.FC = () => {
   }, [meta, user, sectionId]);
 
   useEffect(() => {
-    if (!sectionId && availableSections.length > 0) {
+    if (availableSections.length === 0) {
+      if (sectionId) setSectionId('');
+      return;
+    }
+    if (!sectionId || !availableSections.some((s) => s.id === sectionId)) {
       setSectionId(availableSections[0].id);
     }
   }, [availableSections, sectionId]);
@@ -696,7 +700,8 @@ export const AttendanceManagementPage: React.FC = () => {
                 min={50}
                 max={95}
                 value={predThreshold}
-                onChange={(e) => setPredThreshold(Math.min(95, Math.max(50, Number(e.target.value))))}
+                onChange={(e) => setPredThreshold(Number(e.target.value))}
+                onBlur={() => setPredThreshold((v) => Math.min(95, Math.max(50, v || 75)))}
                 className="w-full px-3 py-2 bg-[#0F1115] border border-[#262B36] text-[#F3F4F6] rounded-[8px] font-mono-num"
               />
             </div>

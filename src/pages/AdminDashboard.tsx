@@ -140,7 +140,7 @@ export const AdminDashboard: React.FC = () => {
     data && data.attendanceOverview.trend.length >= 2
       ? Math.round(
           (data.attendanceOverview.trend[data.attendanceOverview.trend.length - 1].attendanceRate -
-            data.attendanceOverview.trend[0].attendanceRate) *
+            data.attendanceOverview.trend[data.attendanceOverview.trend.length - 2].attendanceRate) *
             10
         ) / 10
       : 0;
@@ -359,6 +359,7 @@ export const AdminDashboard: React.FC = () => {
                       stroke="#10B981"
                       strokeWidth={2.2}
                       fill="url(#emeraldArea)"
+                      isAnimationActive={false}
                     />
                   </AreaChart>
                 </ResponsiveContainer>
@@ -385,6 +386,7 @@ export const AdminDashboard: React.FC = () => {
                       stroke="#10B981"
                       fill="#10B981"
                       fillOpacity={0.28}
+                      isAnimationActive={false}
                     />
                     <Radar
                       name="Attendance %"
@@ -392,6 +394,7 @@ export const AdminDashboard: React.FC = () => {
                       stroke="#F59E0B"
                       fill="#F59E0B"
                       fillOpacity={0.14}
+                      isAnimationActive={false}
                     />
                   </RadarChart>
                 </ResponsiveContainer>
@@ -449,7 +452,7 @@ export const AdminDashboard: React.FC = () => {
                     <XAxis dataKey="grade" tick={{ fontSize: 11, fill: '#9CA3AF' }} stroke="#262B36" />
                     <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: '#9CA3AF' }} stroke="#262B36" />
                     <Tooltip contentStyle={DARK_TOOLTIP_STYLE} />
-                    <Bar dataKey="count" name="Students" fill="#10B981" radius={[4, 4, 0, 0]} />
+                    <Bar dataKey="count" name="Students" fill="#10B981" radius={[4, 4, 0, 0]} isAnimationActive={false} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>

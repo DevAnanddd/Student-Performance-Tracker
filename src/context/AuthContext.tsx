@@ -62,15 +62,22 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     (async () => {
       try {
         const res = await apiFetch<{
-          user: AuthUser;
-          config: InstitutionConfig;
-          currentSession: AcademicSession;
+          authenticated?: boolean;
+          user: AuthUser | null;
+          config?: InstitutionConfig;
+          currentSession?: AcademicSession;
         }>('/api/auth/me');
-        setUser(res.user);
-        setConfig(res.config);
-        setCurrentSession(res.currentSession);
-        setFilters((prev) => ({ ...prev, sessionId: res.currentSession?.id || '' }));
-        await refreshMeta();
+        if (res.user) {
+          setUser(res.user);
+          if (res.config) setConfig(res.config);
+          if (res.currentSession) {
+            setCurrentSession(res.currentSession);
+            setFilters((prev) => ({ ...prev, sessionId: res.currentSession?.id || '' }));
+          }
+          await refreshMeta();
+        } else {
+          setUser(null);
+        }
       } catch {
         setUser(null);
       } finally {

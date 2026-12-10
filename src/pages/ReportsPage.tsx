@@ -36,6 +36,24 @@ export const ReportsPage: React.FC = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [reportType, departmentId, sectionId, subjectId, semesterNumber]);
 
+  const availableSections =
+    meta?.sections.filter((s) => {
+      if (departmentId && s.department_id !== departmentId) return false;
+      if (user?.role === 'teacher' && !user.canAccessAllClasses && meta.assignedSectionSubjects.length > 0) {
+        return meta.assignedSectionSubjects.some((a) => a.section_id === s.id);
+      }
+      return true;
+    }) || [];
+
+  const availableSubjects =
+    meta?.subjects.filter((sb) => {
+      if (departmentId && sb.department_id !== departmentId) return false;
+      if (user?.role === 'teacher' && !user.canAccessAllClasses && meta.assignedSectionSubjects.length > 0) {
+        return meta.assignedSectionSubjects.some((a) => a.subject_id === sb.id);
+      }
+      return true;
+    }) || [];
+
   const reportOptions =
     user?.role === 'student'
       ? [{ id: 'student_attendance', label: 'My Attendance & Academic Performance Report' }]
@@ -143,7 +161,7 @@ export const ReportsPage: React.FC = () => {
               className="w-full px-2.5 py-1.5 bg-[#0F1115] border border-[#262B36] text-[#F3F4F6] rounded-[8px]"
             >
               <option value="">All Sections</option>
-              {meta?.sections.map((s) => (
+              {availableSections.map((s) => (
                 <option key={s.id} value={s.id}>
                   {s.name}
                 </option>
@@ -158,7 +176,7 @@ export const ReportsPage: React.FC = () => {
               className="w-full px-2.5 py-1.5 bg-[#0F1115] border border-[#262B36] text-[#F3F4F6] rounded-[8px]"
             >
               <option value="">All Subjects</option>
-              {meta?.subjects.map((sb) => (
+              {availableSubjects.map((sb) => (
                 <option key={sb.id} value={sb.id}>
                   {sb.code}
                 </option>

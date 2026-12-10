@@ -276,8 +276,8 @@ export const StudentHomePage: React.FC = () => {
                 <PolarAngleAxis dataKey="subject" tick={{ fontSize: 11, fill: '#9CA3AF' }} />
                 <PolarRadiusAxis domain={[0, 100]} tick={{ fontSize: 9, fill: '#6B7280' }} />
                 <Tooltip contentStyle={DARK_TOOLTIP} />
-                <Radar name="Score %" dataKey="score" stroke="#10B981" fill="#10B981" fillOpacity={0.28} />
-                <Radar name="Attendance %" dataKey="attendance" stroke="#F59E0B" fill="#F59E0B" fillOpacity={0.14} />
+                <Radar name="Score %" dataKey="score" stroke="#10B981" fill="#10B981" fillOpacity={0.28} isAnimationActive={false} />
+                <Radar name="Attendance %" dataKey="attendance" stroke="#F59E0B" fill="#F59E0B" fillOpacity={0.14} isAnimationActive={false} />
               </RadarChart>
             </ResponsiveContainer>
           </div>

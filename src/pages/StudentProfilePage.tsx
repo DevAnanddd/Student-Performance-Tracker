@@ -196,11 +196,11 @@ export const StudentProfilePage: React.FC = () => {
       {/* Student Identity + KPI Strip */}
       <section className="acad-card p-5 sm:p-6">
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
-          <div className="flex items-start gap-4">
+          <div className="flex items-start gap-4 min-w-0 flex-1">
             <div className="w-14 h-14 rounded-full bg-[#10B981]/15 border border-[#10B981]/30 text-[#34D399] flex items-center justify-center text-lg font-mono-num font-bold shrink-0">
               {getInitials(student.fullName)}
             </div>
-            <div>
+            <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
                 <h1 className="font-display text-2xl font-bold text-[#F3F4F6]">{student.fullName}</h1>
                 <StatusBadge
@@ -208,7 +208,7 @@ export const StudentProfilePage: React.FC = () => {
                   tone={toneForAttendanceStatus(student.attendanceStatus)}
                 />
               </div>
-              <div className="mt-1.5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-1 text-xs text-[#9CA3AF]">
+              <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-xs text-[#9CA3AF]">
                 <span>
                   Roll: <strong className="font-mono-num text-[#F3F4F6]">{student.rollNumber}</strong>
                 </span>
@@ -218,8 +218,8 @@ export const StudentProfilePage: React.FC = () => {
                 <span>
                   Program: <strong className="text-[#F3F4F6]">{student.courseName}</strong> ({student.sectionName})
                 </span>
-                <span>
-                  Email: <span className="font-mono-num">{student.email}</span>
+                <span className="truncate">
+                  Email: <span className="font-mono-num text-[#F3F4F6]">{student.email}</span>
                 </span>
               </div>
               <div className="mt-1 text-xs text-[#9CA3AF]">

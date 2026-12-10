@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { apiFetch, getInitials } from '../lib/api';
@@ -41,6 +41,32 @@ export const AppShell: React.FC = () => {
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [notifOpen, setNotifOpen] = useState(false);
+
+  const moreRef = useRef<HTMLDivElement>(null);
+  const searchRef = useRef<HTMLDivElement>(null);
+  const notifRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleOutside = (e: MouseEvent) => {
+      const target = e.target as Node;
+      if (moreRef.current && !moreRef.current.contains(target)) setMoreOpen(false);
+      if (searchRef.current && !searchRef.current.contains(target)) setSearchOpen(false);
+      if (notifRef.current && !notifRef.current.contains(target)) setNotifOpen(false);
+    };
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setMoreOpen(false);
+        setSearchOpen(false);
+        setNotifOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutside);
+    document.addEventListener('keydown', handleEsc);
+    return () => {
+      document.removeEventListener('mousedown', handleOutside);
+      document.removeEventListener('keydown', handleEsc);
+    };
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -171,7 +197,7 @@ export const AppShell: React.FC = () => {
               ))}
 
               {/* Secondary Workspace Menu */}
-              <div className="relative">
+              <div className="relative" ref={moreRef}>
                 <button
                   type="button"
                   onClick={() => setMoreOpen((o) => !o)}
@@ -209,7 +235,7 @@ export const AppShell: React.FC = () => {
           {/* Right: Search, Session Pill, Notifications, Profile */}
           <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
             {/* Search Bar */}
-            <div className="relative hidden md:block w-56 xl:w-64">
+            <div className="relative hidden md:block w-56 xl:w-64" ref={searchRef}>
               <label htmlFor="global-search" className="sr-only">
                 Search students, faculty, subjects
               </label>
@@ -312,7 +338,7 @@ export const AppShell: React.FC = () => {
             </span>
 
             {/* Notification Popover */}
-            <div className="relative">
+            <div className="relative" ref={notifRef}>
               <button
                 type="button"
                 onClick={() => setNotifOpen((o) => !o)}

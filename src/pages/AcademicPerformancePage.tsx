@@ -156,13 +156,32 @@ export const AcademicPerformancePage: React.FC = () => {
   const saveAllMarks = async () => {
     if (!detail) return;
     setMsg(null);
+    const invalid = detail.roster.find((r) => {
+      const raw = draftMarks[r.studentId]?.marks;
+      if (raw === undefined || raw === '') return false;
+      const num = Number(raw);
+      return !Number.isFinite(num) || num < 0 || num > detail.assessment.max_marks;
+    });
+    if (invalid) {
+      setMsg({
+        type: 'err',
+        text: `Invalid marks for ${invalid.fullName} (${invalid.rollNumber}). Must be between 0 and ${detail.assessment.max_marks}.`,
+      });
+      return;
+    }
+
     const entries = detail.roster
-      .filter((r) => draftMarks[r.studentId]?.marks !== '')
+      .filter((r) => draftMarks[r.studentId]?.marks !== undefined && draftMarks[r.studentId]?.marks !== '')
       .map((r) => ({
         studentId: r.studentId,
         marksObtained: Number(draftMarks[r.studentId].marks),
         remarks: draftMarks[r.studentId].remarks,
       }));
+
+    if (entries.length === 0) {
+      setMsg({ type: 'err', text: 'Enter at least one student score before saving.' });
+      return;
+    }
 
     try {
       const res = await apiFetch<{ updatedCount: number }>(`/api/academics/assessments/${detail.assessment.id}/marks`, {
@@ -187,14 +206,24 @@ export const AcademicPerformancePage: React.FC = () => {
       .map((l) => l.trim())
       .filter(Boolean);
     const dataLines = lines[0]?.toLowerCase().includes('roll') ? lines.slice(1) : lines;
-    const entries = dataLines.map((line) => {
-      const [rollNumber, marksStr, remarks] = line.split(',').map((c) => c.trim());
-      return {
+    const entries: Array<{ rollNumber: string; marksObtained: number; remarks?: string }> = [];
+    for (let i = 0; i < dataLines.length; i++) {
+      const [rollNumber, marksStr, remarks] = dataLines[i].split(',').map((c) => c.trim());
+      const parsed = Number(marksStr);
+      if (!rollNumber || !Number.isFinite(parsed) || parsed < 0 || parsed > detail.assessment.max_marks) {
+        setMsg({
+          type: 'err',
+          text: `CSV error on row ${i + 1}: "${dataLines[i]}" — marks must be between 0 and ${detail.assessment.max_marks}.`,
+        });
+        e.target.value = '';
+        return;
+      }
+      entries.push({
         rollNumber,
-        marksObtained: Number(marksStr),
+        marksObtained: parsed,
         remarks: remarks || undefined,
-      };
-    });
+      });
+    }
 
     try {
       const res = await apiFetch<{ updatedCount: number }>(`/api/academics/assessments/${detail.assessment.id}/marks`, {

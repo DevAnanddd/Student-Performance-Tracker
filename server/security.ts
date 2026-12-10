@@ -90,11 +90,12 @@ export function parseCookies(cookieHeader: string | undefined): Record<string, s
   return result;
 }
 
-export function setSessionCookie(res: Response, token: string): void {
+export function setSessionCookie(res: Response, token: string, req?: Request): void {
+  const isHttps = Boolean(req?.secure || req?.headers['x-forwarded-proto'] === 'https');
   res.cookie(SESSION_COOKIE_NAME, token, {
     httpOnly: true,
     sameSite: 'lax',
-    secure: process.env.NODE_ENV === 'production',
+    secure: isHttps,
     maxAge: 1000 * 60 * 60 * 24 * 7,
     path: '/',
   });
